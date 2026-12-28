@@ -17,7 +17,10 @@ function Signup() {
     setError("");
     try {
       const res = await registerUser({ userName, email, password });
-      login(res.data);
+      if (!login(res.data)) {
+        setError("This device already has 3 accounts. Remove one from the account menu first.");
+        return;
+      }
       navigate("/dashboard");
     } catch (err) {
       setError(err.response?.data?.message || "Signup failed");

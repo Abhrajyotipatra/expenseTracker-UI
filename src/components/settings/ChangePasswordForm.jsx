@@ -27,7 +27,7 @@ function ChangePasswordForm() {
   };
 
   return (
-    <GlassCard className="mt-5 max-w-[520px] p-6">
+    <GlassCard className="mt-5 p-6">
       <h2 className="mb-4 text-base font-semibold">Change Password</h2>
 
       <label className="mb-4 block">

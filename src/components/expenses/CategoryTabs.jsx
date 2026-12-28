@@ -8,7 +8,7 @@ function CategoryTabs({ selected, onSelect, expenses, onNew }) {
   );
 
   return (
-    <div className="mt-4 flex gap-2 overflow-x-auto md:flex-wrap">
+    <div className="mt-5 flex gap-2 overflow-x-auto pb-3 md:flex-wrap md:pb-0">
       {tabs.map((tab) => {
         const active = selected === tab.name;
         const count = tab.name ? expenses.filter((e) => e.category === tab.name).length : expenses.length;
@@ -20,7 +20,7 @@ function CategoryTabs({ selected, onSelect, expenses, onNew }) {
             onClick={() => onSelect(tab.name)}
             className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-sm ${
               active
-                ? "border-blue-500 bg-[#1e2a52] text-accent"
+                ? "border-bright bg-nb text-accent"
                 : "border-white/10 bg-white/5 text-soft"
             }`}
           >

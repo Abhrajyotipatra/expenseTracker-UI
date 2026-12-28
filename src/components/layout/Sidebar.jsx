@@ -2,6 +2,9 @@ import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import Logo from "../common/Logo";
+import AccountMenu from "../account/AccountMenu";
+import { useNotifications } from "../../context/NotificationContext";
+import { BELL } from "../../utils/notifications";
 
 const navItems = [
   { label: "Dashboard", to: "/dashboard", icon: "M4 13h6V4H4zM14 20h6V11h-6zM14 4h6v4h-6zM4 20h6v-3H4z" },
@@ -10,6 +13,7 @@ const navItems = [
   { label: "Savings", to: "/savings", icon: "M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zM3 7l2-3h12v3M16 13.5h.01" },
   { label: "Budget", to: "/budget", icon: "M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" },
   { label: "Recurring", to: "/recurring", icon: "M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" },
+  { label: "Notifications", to: "/notifications", icon: BELL },
   { label: "Settings", to: "/settings", icon: "M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M14 4v4M8 10v4M16 16v4" },
 ];
 
@@ -35,11 +39,11 @@ function Icon({ d }) {
 function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const { logout } = useAuth();
+  const { unread } = useNotifications();
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    logout();
-    navigate("/login");
+    navigate(logout() ? "/dashboard" : "/login");
   };
 
   const toggleButton = (
@@ -82,25 +86,33 @@ function Sidebar() {
           className={({ isActive }) =>
             `mb-1.5 flex items-center gap-2.5 rounded-[10px] px-3.5 py-2.5 text-sm ${
               collapsed ? "justify-center" : ""
-            } ${isActive ? "bg-[#1e2a52] font-semibold text-accent" : "text-soft"}`
+            } ${isActive ? "bg-nb font-semibold text-accent" : "text-soft"}`
           }
         >
           <Icon d={item.icon} />
-          {!collapsed && <span>{item.label}</span>}
+          {!collapsed && <span className="flex-1">{item.label}</span>}
+          {item.to === "/notifications" && unread > 0 && (
+            <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold text-white">
+              {unread > 9 ? "9+" : unread}
+            </span>
+          )}
         </NavLink>
       ))}
 
       <div className="mt-auto pt-4">
-        <button
-          type="button"
-          aria-label="Logout"
-          title="Logout"
-          onClick={handleLogout}
-          className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-[10px] bg-[#3b1219] p-2.5 text-sm font-semibold text-danger"
-        >
-          <Icon d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9" />
-          {!collapsed && <span>Logout</span>}
-        </button>
+        <div className={`relative rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-lg ${collapsed ? "p-1.5" : "p-3.5"}`}>
+          {!collapsed && <AccountMenu />}
+          <button
+            type="button"
+            aria-label="Logout"
+            title="Logout"
+            onClick={handleLogout}
+            className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-[10px] bg-[#3b1219] p-2.5 text-sm font-semibold text-danger"
+          >
+            <Icon d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9" />
+            {!collapsed && <span>Logout</span>}
+          </button>
+        </div>
       </div>
     </nav>
   );

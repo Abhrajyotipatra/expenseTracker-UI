@@ -38,7 +38,7 @@ function GlanceCards({ expenses, income }) {
         </div>
         <div className="text-[13px] text-sub">left to spend</div>
         <div className="mt-3 h-2 rounded bg-[#243049]">
-          <div className="h-2 rounded" style={{ width: `${usedPct}%`, background: left < 0 ? "#EF4444" : "#3B82F6" }} />
+          <div className="h-2 rounded" style={{ width: `${usedPct}%`, background: left < 0 ? "#EF4444" : "rgb(var(--t-g1))" }} />
         </div>
         <div className="mt-2 flex justify-between text-[13px] text-soft">
           <span>Income {formatCurrency(income)}</span>

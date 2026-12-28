@@ -29,9 +29,10 @@ function SavingsStats({ incomeInput, onIncomeChange, onIncomeSave, spent, saved,
       </GlassCard>
 
       <div
-        className={`min-w-[220px] flex-1 rounded-[20px] border border-white/20 bg-gradient-to-br p-[22px] shadow-[0_8px_32px_rgba(0,0,0,0.3)] ${
-          overspent ? "from-red-700/85 to-rose-800/85" : "from-emerald-700/85 to-teal-700/85"
+        className={`min-w-[220px] flex-1 rounded-[20px] border border-white/20 p-[22px] shadow-[0_8px_32px_rgba(0,0,0,0.3)] ${
+          overspent ? "bg-gradient-to-br from-red-700/85 to-rose-800/85" : ""
         }`}
+        style={overspent ? undefined : { background: "linear-gradient(135deg, rgba(var(--t-g2),0.85), rgba(var(--t-g1),0.85))" }}
       >
         <div className="text-sm text-ink">Saved this month</div>
         <div className="mt-1.5 text-[32px] font-bold text-white">{formatSigned(saved)}</div>

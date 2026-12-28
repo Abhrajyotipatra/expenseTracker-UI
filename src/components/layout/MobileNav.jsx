@@ -1,7 +1,8 @@
-import { NavLink, useLocation } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useExpenseModal } from "../../context/ExpenseModalContext";
 import Logo from "../common/Logo";
+import Avatar from "../common/Avatar";
+import NotificationBell from "../notifications/NotificationBell";
 
 const tabs = [
   { label: "Home", to: "/dashboard", icon: "M4 13h6V4H4zM14 20h6V11h-6zM14 4h6v4h-6zM4 20h6v-3H4z" },
@@ -12,11 +13,10 @@ const tabs = [
 ];
 
 // pages that live under the More tab
-const morePages = ["/more", "/savings", "/recurring", "/settings"];
+const morePages = ["/more", "/savings", "/recurring", "/notifications", "/settings"];
 
 // top bar, bottom tabs and the + button. Shown only on phones (the sidebar is used on bigger screens).
 function MobileNav() {
-  const { user } = useAuth();
   const { openAdd } = useExpenseModal();
   const { pathname } = useLocation();
   const showAdd = pathname === "/dashboard" || pathname === "/expenses";
@@ -28,8 +28,15 @@ function MobileNav() {
           <Logo />
           <span className="text-base font-bold">ExpenseTracker</span>
         </div>
-        <div className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[#1e2a52] font-semibold text-accent">
-          {user?.userName?.[0]?.toUpperCase() || "A"}
+        <div className="flex items-center gap-2.5">
+          <NotificationBell page />
+          <Link
+            to="/settings"
+            aria-label="Settings"
+            className={`rounded-full border-2 ${pathname === "/settings" ? "border-bright" : "border-transparent"}`}
+          >
+            <Avatar size={34} />
+          </Link>
         </div>
       </header>
 
@@ -38,7 +45,7 @@ function MobileNav() {
           type="button"
           aria-label="Add expense"
           onClick={openAdd}
-          className="fixed right-4 bottom-[92px] z-40 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-brand shadow-[0_8px_24px_rgba(37,99,235,0.5)]"
+          className="fixed right-4 bottom-[92px] z-40 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-brand shadow-[0_8px_24px_rgba(var(--t-g1),0.5)]"
         >
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
@@ -57,7 +64,7 @@ function MobileNav() {
               key={t.to}
               to={t.to}
               className={`flex h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] ${
-                active ? "bg-[#1e2a52] font-semibold text-accent" : "text-soft"
+                active ? "bg-nb font-semibold text-accent" : "text-soft"
               }`}
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

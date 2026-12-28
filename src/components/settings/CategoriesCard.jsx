@@ -28,7 +28,7 @@ function CategoriesCard() {
   };
 
   return (
-    <GlassCard className="mt-5 max-w-[520px] p-6">
+    <GlassCard className="mt-5 p-6">
       <h2 className="mb-1 text-base font-semibold">Categories</h2>
       <p className="mb-4 text-[13px] text-sub">
         Add your own categories. They show up everywhere: Add Expense, Budget, Analytics.

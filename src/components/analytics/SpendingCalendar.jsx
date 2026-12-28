@@ -57,7 +57,7 @@ function SpendingCalendar({ expenses }) {
         className="flex min-h-[54px] cursor-pointer flex-col items-center justify-center rounded-lg border p-1"
         style={{
           background: v ? heat(v, max) : "rgba(255,255,255,0.03)",
-          borderColor: isSelected ? "#93C5FD" : key === today ? "rgba(147,197,253,0.55)" : "rgba(255,255,255,0.06)",
+          borderColor: isSelected ? "var(--t-nf)" : key === today ? "rgba(147,197,253,0.55)" : "rgba(255,255,255,0.06)",
         }}
       >
         <span className="text-[13px]" style={{ color: key > today ? "#475569" : v ? "#F1F5F9" : "#94A3B8" }}>

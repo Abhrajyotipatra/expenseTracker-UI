@@ -24,9 +24,9 @@ function NewGoalModal({ onClose, onSaved }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#050814]/65 p-6 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#050814]/65 p-6 backdrop-blur-sm" onClick={onClose}>
       <div
-        role="dialog"
+        role="dialog" onClick={(e) => e.stopPropagation()}
         aria-modal="true"
         aria-labelledby="goal-dialog-title"
         className="max-h-full w-full max-w-[480px] overflow-y-auto"
@@ -35,7 +35,7 @@ function NewGoalModal({ onClose, onSaved }) {
           New Savings Goal
         </h2>
 
-        <div className="mt-3 rounded-2xl border border-white/10 bg-[#151c34] p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
+        <div className="mt-3 rounded-2xl border border-white/10 bg-panel p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
           {error && <p className="mb-4 text-danger">{error}</p>}
 
           <label className="mb-4 block">

@@ -73,7 +73,7 @@ function Expenses() {
       <ExpenseFilters filters={filters} onChange={changeFilter} />
 
       <CategoryTabs selected={category} onSelect={changeCategory} expenses={allExpenses} onNew={() => setShowNewCategory(true)} />
-      <p className="mx-1 mt-3 font-semibold text-soft">
+      <p className="mx-1 mt-2 font-semibold text-soft">
         {category || "All expenses"} · {inCategory.length} {inCategory.length === 1 ? "expense" : "expenses"} ·{" "}
         {formatCurrency(categoryTotal)}
       </p>

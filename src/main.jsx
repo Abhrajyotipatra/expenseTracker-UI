@@ -4,6 +4,10 @@ import { BrowserRouter, HashRouter } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import App from "./App";
 import "./styles/theme.css";
+import { applyTheme, savedTheme } from "./utils/themes";
+
+// the last used theme shows at once, before the settings come from the server
+applyTheme(savedTheme());
 
 // the desktop app opens the page from a file, where only HashRouter works
 const Router = window.location.protocol === "file:" ? HashRouter : BrowserRouter;

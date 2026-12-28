@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { getExpenses } from "../../api/expenseApi";
 import { formatDate } from "../../utils/format";
+import logoInline from "../../assets/logo.png?inline";
+import { useAuth } from "../../context/AuthContext";
+import { useCategories } from "../../context/CategoryContext";
 
 const pad = (n) => String(n).padStart(2, "0");
 const toDate = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
@@ -10,6 +13,8 @@ function ExportModal({ filters, onClose }) {
   const [period, setPeriod] = useState("filters");
   const [type, setType] = useState("csv");
   const [error, setError] = useState("");
+  const { user } = useAuth();
+  const { getColor } = useCategories();
 
   const buildParams = () => {
     const params = { limit: 10000, sortBy: "date", order: "desc" };
@@ -47,16 +52,64 @@ function ExportModal({ filters, onClose }) {
     URL.revokeObjectURL(link.href);
   };
 
-  // opens a simple table in a new tab and the browser's print dialog (choose "Save as PDF")
+  const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  const periodLabel = () => {
+    const now = new Date();
+    if (period === "this") return now.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+    if (period === "last") return new Date(now.getFullYear(), now.getMonth() - 1, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+    if (period === "all") return "All time";
+    return filters.startDate && filters.endDate ? `${formatDate(filters.startDate)} to ${formatDate(filters.endDate)}` : "Selected expenses";
+  };
+
+  // opens the "Bold banner" report in a new tab and the browser's print dialog (choose "Save as PDF")
   const printPdf = (rows) => {
     const total = rows.reduce((sum, r) => sum + r[4], 0);
-    const body = rows.map((r) => `<tr>${r.map((c) => `<td>${String(c).replace(/</g, "&lt;")}</td>`).join("")}</tr>`).join("");
+    const byCategory = {};
+    rows.forEach((r) => (byCategory[r[2]] = (byCategory[r[2]] || 0) + r[4]));
+    const top = Object.entries(byCategory).sort((x, y) => y[1] - x[1])[0];
+    const money = (n) => "₹" + Number(n).toLocaleString("en-IN");
+    const list = rows
+      .map(
+        (r) => `<div class="row"><span class="dot" style="background:${getColor(r[2])}"></span>
+          <div class="mid"><div class="item">${esc(r[1] || r[2])}</div><div class="meta">${esc(formatDate(r[0]))} · ${esc(r[2])} · ${esc(r[3])}</div></div>
+          <div class="amt">${money(r[4])}</div></div>`
+      )
+      .join("");
+    const css = `
+      @page{margin:0}
+      *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      body{margin:0;background:#F8FAFC;color:#0F172A;font-family:Inter,Segoe UI,Arial,sans-serif}
+      .banner{background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;padding:28px 36px 56px}
+      .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+      .logo{width:36px;height:36px;border-radius:10px;display:block;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+      h1{margin:22px 0 4px;font-size:34px}
+      .sub{opacity:.9;font-size:14px}
+      .cards{display:flex;gap:14px;margin:-34px 36px 0}
+      .card{flex:1;background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 4px 14px rgba(15,23,42,.12)}
+      .lbl{font-size:12px;color:#64748B}
+      .val{margin-top:4px;font-size:22px;font-weight:700}
+      .list{margin:22px 36px 36px}
+      .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #E2E8F0;break-inside:avoid}
+      .dot{width:11px;height:11px;border-radius:50%;flex:none}
+      .mid{flex:1}.item{font-weight:700;font-size:14px}.meta{margin-top:2px;font-size:12px;color:#64748B}
+      .amt{font-weight:700;font-size:14px}`;
+    const logo = `<img class="logo" src="${logoInline}" alt="">`;
     const win = window.open("", "_blank");
     win.document.write(
-      `<html><head><title>Expenses</title><style>body{font-family:sans-serif}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px;text-align:left}</style></head><body><h2>Expenses</h2><table><tr><th>Date</th><th>Item</th><th>Category</th><th>Payment</th><th>Amount</th></tr>${body}</table><p><b>Total: Rs ${total}</b></p></body></html>`
+      `<html><head><title>Expense Report</title><style>${css}</style></head><body>
+        <div class="banner"><div class="brand">${logo}ExpenseTracker</div>
+        <h1>Expense Report</h1><div class="sub">${esc(periodLabel())} · ${esc(user?.userName || "")}</div></div>
+        <div class="cards">
+          <div class="card"><div class="lbl">Total</div><div class="val">${money(total)}</div></div>
+          <div class="card"><div class="lbl">Expenses</div><div class="val">${rows.length}</div></div>
+          <div class="card"><div class="lbl">Top category</div><div class="val">${top ? esc(top[0]) : "-"}</div></div>
+        </div>
+        <div class="list">${list}</div></body></html>`
     );
     win.document.close();
-    win.print();
+    win.focus();
+    setTimeout(() => win.print(), 300);
   };
 
   const handleDownload = async () => {
@@ -72,12 +125,12 @@ function ExportModal({ filters, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#050814]/65 p-6 backdrop-blur-sm">
-      <div role="dialog" aria-modal="true" aria-labelledby="export-dialog-title" className="max-h-full w-full max-w-[440px] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#050814]/65 p-6 backdrop-blur-sm" onClick={onClose}>
+      <div role="dialog" onClick={(e) => e.stopPropagation()} aria-modal="true" aria-labelledby="export-dialog-title" className="max-h-full w-full max-w-[440px] overflow-y-auto">
         <h2 id="export-dialog-title" className="text-[22px] font-semibold">
           Export Expenses
         </h2>
-        <div className="mt-3 rounded-2xl border border-white/10 bg-[#151c34] p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
+        <div className="mt-3 rounded-2xl border border-white/10 bg-panel p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
           {error && <p className="mb-4 text-danger">{error}</p>}
 
           <label className="mb-4 block">
@@ -100,7 +153,7 @@ function ExportModal({ filters, onClose }) {
                   aria-pressed={type === key}
                   onClick={() => setType(key)}
                   className={`flex-1 cursor-pointer rounded-lg border px-3 py-2.5 text-sm ${
-                    type === key ? "border-blue-500 bg-[#1e2a52] text-accent" : "border-white/10 bg-white/5 text-soft"
+                    type === key ? "border-bright bg-nb text-accent" : "border-white/10 bg-white/5 text-soft"
                   }`}
                 >
                   {label}

@@ -36,7 +36,7 @@ function SpendingChart({ title, bars, daily }) {
                 aria-pressed={type === key}
                 onClick={() => setType(key)}
                 className={`cursor-pointer rounded-full border px-3 py-1 text-[13px] ${
-                  type === key ? "border-blue-500 bg-[#1e2a52] text-accent" : "border-white/10 bg-white/5 text-soft"
+                  type === key ? "border-bright bg-nb text-accent" : "border-white/10 bg-white/5 text-soft"
                 }`}
               >
                 {label}
@@ -73,15 +73,15 @@ function SpendingChart({ title, bars, daily }) {
             >
               <defs>
                 <linearGradient id="lineFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#3B82F6" stopOpacity="0.35" />
-                  <stop offset="1" stopColor="#3B82F6" stopOpacity="0" />
+                  <stop offset="0" style={{ stopColor: "rgb(var(--t-g1))" }} stopOpacity="0.35" />
+                  <stop offset="1" style={{ stopColor: "rgb(var(--t-g1))" }} stopOpacity="0" />
                 </linearGradient>
               </defs>
               <path d={area} fill="url(#lineFill)" stroke="none" />
               <polyline
                 points={pts.join(" ")}
                 fill="none"
-                stroke="#3B82F6"
+                style={{ stroke: "rgb(var(--t-g1))" }}
                 strokeWidth="2"
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -143,7 +143,7 @@ function SpendingChart({ title, bars, daily }) {
                 className="w-full rounded-t"
                 style={{
                   height: b.v ? Math.max(4, Math.round((b.v / max) * 140)) : 2,
-                  background: best && b.v === max ? "#F59E0B" : "#2563EB",
+                  background: best && b.v === max ? "#F59E0B" : "var(--t-accent)",
                 }}
               />
               <span className="text-[11px] whitespace-nowrap text-sub">{b.label}</span>
