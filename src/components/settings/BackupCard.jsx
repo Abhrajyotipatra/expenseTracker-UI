@@ -29,6 +29,7 @@ function BackupCard() {
     : "No backup yet";
 
   return (
+    <>
     <GlassCard className="mt-5 p-6">
       <h2 className="text-base font-semibold">Backup &amp; Restore</h2>
       <p className="mt-0.5 mb-4 text-sm text-sub">
@@ -58,8 +59,9 @@ function BackupCard() {
       </div>
       <p className="mt-2.5 text-xs text-sub">Lost your whole account? Sign up again with the same email, then import your file here.</p>
 
-      {importing && <ImportModal onClose={() => setImporting(false)} />}
     </GlassCard>
+    {importing && <ImportModal onClose={() => setImporting(false)} />}
+    </>
   );
 }
 

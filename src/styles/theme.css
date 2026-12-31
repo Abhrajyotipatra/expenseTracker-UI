@@ -23,6 +23,7 @@
   --t-nb: #1e2a52;
   --t-nf: #93c5fd;
   --t-panel: rgb(21, 28, 52);
+  --t-panel-rgb: 21, 28, 52;
 }
 
 html {
@@ -70,4 +71,119 @@ body {
     border-radius: 24px 24px 0 0;
     padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
+}
+
+/* ---------- small shared animations ---------- */
+@keyframes sk-shimmer {
+  0% { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
+@keyframes pin-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-9px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(4px); }
+}
+@keyframes dot-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* loading placeholder: a soft light moves across it */
+.sk {
+  border-radius: 8px;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.05) 30%, rgba(255, 255, 255, 0.13) 50%, rgba(255, 255, 255, 0.05) 70%);
+  background-size: 220% 100%;
+  animation: sk-shimmer 1.4s ease-in-out infinite;
+}
+
+/* PIN pad key: shrinks and glows while pressed */
+.padkey {
+  transition: transform 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.padkey:active,
+.padkey.padkey-hot {
+  transform: scale(0.88);
+  background-color: var(--t-accent);
+  border-color: var(--t-nf);
+  box-shadow: 0 0 0 6px rgba(var(--t-g1), 0.28), 0 6px 22px rgba(var(--t-g1), 0.45);
+  color: #fff;
+}
+.padkey:disabled {
+  opacity: 0.5;
+}
+.pin-shake {
+  animation: pin-shake 0.4s ease;
+}
+.dot-pop {
+  animation: dot-pop 0.18s ease;
+}
+.sheet-in {
+  animation: sheet-in 0.18s ease-out;
+}
+
+/* a scrolling row without the grey scrollbar */
+.noscroll {
+  scrollbar-width: none;
+}
+.noscroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* date picker day buttons */
+.dpday {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  font-size: 14px;
+  color: #e5e7eb;
+  cursor: pointer;
+  transition: background-color 0.12s ease, transform 0.12s ease;
+}
+.dpday:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.dpday:active {
+  transform: scale(0.92);
+}
+.dpday-today {
+  border-color: var(--t-nf);
+}
+.dpday-sel,
+.dpday-sel:hover {
+  background: var(--t-accent);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+/* chart tooltip: fades and slides in */
+.tip {
+  pointer-events: none;
+  white-space: nowrap;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(12, 17, 38, 0.95);
+  padding: 8px 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk, .pin-shake, .dot-pop, .sheet-in { animation: none; }
+  .padkey, .tip, .dpday { transition: none; }
 }

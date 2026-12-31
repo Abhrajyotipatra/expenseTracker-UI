@@ -1,5 +1,6 @@
 import { useState } from "react";
 import GlassCard from "../common/GlassCard";
+import PasswordInput from "../common/PasswordInput";
 
 const LABELS = ["Weak", "Weak", "Fair", "Good", "Strong"];
 const FILLS = ["#DC2626", "#DC2626", "#F59E0B", "#2DD4BF", "#10B981"];
@@ -32,21 +33,17 @@ function ChangePasswordForm() {
 
       <label className="mb-4 block">
         <span className="text-sm font-medium text-soft">Current password</span>
-        <input
-          type="password"
+        <PasswordInput
           value={currentPassword}
           onChange={(e) => setCurrentPassword(e.target.value)}
-          className="field mt-1.5"
         />
       </label>
 
       <label className="mb-2.5 block">
         <span className="text-sm font-medium text-soft">New password</span>
-        <input
-          type="password"
+        <PasswordInput
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
-          className="field mt-1.5"
         />
       </label>
 

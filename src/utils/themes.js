@@ -29,6 +29,7 @@ export function applyTheme(key) {
   s.setProperty("--t-nb", t.nb);
   s.setProperty("--t-nf", t.nf);
   s.setProperty("--t-panel", panelOf(t));
+  s.setProperty("--t-panel-rgb", panelOf(t).slice(4, -1));
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.bg);
   try {
     localStorage.setItem("theme", t.key);

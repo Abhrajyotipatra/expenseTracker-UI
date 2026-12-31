@@ -4,6 +4,7 @@ import GlassCard from "../components/common/GlassCard";
 import NotificationItem from "../components/notifications/NotificationItem";
 import { useNotifications } from "../context/NotificationContext";
 import { dayGroup, KINDS } from "../utils/notifications";
+import { NotificationsSkeleton } from "../components/common/Skeletons";
 
 const TABS = [
   ["all", "All"],
@@ -23,6 +24,8 @@ function Notifications() {
   const { items, unread, loaded, markRead, markAllRead, remove, clearAll } = useNotifications();
   const [tab, setTab] = useState("all");
   const navigate = useNavigate();
+
+  if (!loaded) return <NotificationsSkeleton />;
 
   const shown = items.filter((n) => matches(tab, n));
 
@@ -48,7 +51,7 @@ function Notifications() {
         </div>
       </div>
 
-      <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
+      <div className="noscroll mt-5 flex gap-2 overflow-x-auto pb-1.5">
         {TABS.map(([key, label]) => {
           const count = items.filter((n) => matches(key, n)).length;
           return (

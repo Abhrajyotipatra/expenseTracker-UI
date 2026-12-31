@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { loginUser } from "../api/authApi";
 import { useAuth } from "../context/AuthContext";
 import GlassCard from "../components/common/GlassCard";
+import PasswordInput from "../components/common/PasswordInput";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -47,12 +48,10 @@ function Login() {
           </label>
           <label className="mb-5 block">
             <span className="text-sm font-medium text-soft">Password</span>
-            <input
-              type="password"
+            <PasswordInput
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="field mt-1.5"
             />
           </label>
           <button type="submit" className="btn-primary w-full">

@@ -4,8 +4,10 @@ import { useExpenseModal } from "../../context/ExpenseModalContext";
 import { useCategories } from "../../context/CategoryContext";
 import { PAYMENT_METHODS } from "../../utils/constants";
 import NewCategoryModal from "../categories/NewCategoryModal";
+import DatePicker from "../common/DatePicker";
+import { dateKey } from "../../utils/format";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => dateKey(new Date());
 const emptyForm = () => ({ amount: "", category: "Food", date: today(), description: "", paymentMethod: "UPI" });
 
 function AddExpenseModal() {
@@ -131,10 +133,10 @@ function AddExpenseModal() {
             </select>
           </label>
 
-          <label className="mb-4 block">
+          <div className="mb-4 block">
             <span className="text-sm font-medium text-soft">Date</span>
-            <input type="date" name="date" value={form.date} onChange={handleChange} className="field mt-1.5" />
-          </label>
+            <DatePicker className="mt-1.5" title="Expense date" clearable={false} value={form.date} onChange={(v) => setForm({ ...form, date: v || today() })} />
+          </div>
 
           <label className="mb-6 block">
             <span className="text-sm font-medium text-soft">Item (e.g. Chicken kebab)</span>

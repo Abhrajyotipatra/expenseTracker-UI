@@ -23,7 +23,7 @@ function MobileNav() {
 
   return (
     <div className="md:hidden">
-      <header className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#0f1530]/60 px-4 py-3">
+      <header className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[rgba(var(--t-panel-rgb),0.7)] px-4 py-3">
         <div className="flex items-center gap-2.5">
           <Logo />
           <span className="text-base font-bold">ExpenseTracker</span>
@@ -55,7 +55,7 @@ function MobileNav() {
 
       <nav
         aria-label="Main"
-        className="fixed right-0 bottom-0 left-0 z-40 grid grid-cols-5 border-t border-white/10 bg-[#0f1530]/95 px-1.5 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] backdrop-blur-xl"
+        className="fixed right-0 bottom-0 left-0 z-40 grid grid-cols-5 border-t border-white/10 bg-[rgba(var(--t-panel-rgb),0.95)] px-1.5 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] backdrop-blur-xl"
       >
         {tabs.map((t) => {
           const active = t.to === "/more" ? morePages.includes(pathname) : pathname === t.to;

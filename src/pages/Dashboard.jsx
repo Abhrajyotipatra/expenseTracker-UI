@@ -11,6 +11,7 @@ import CategoryCards from "../components/dashboard/CategoryCards";
 import CategoryDonut from "../components/dashboard/CategoryDonut";
 import MonthlyBars from "../components/dashboard/MonthlyBars";
 import RecentExpenses from "../components/dashboard/RecentExpenses";
+import { DashboardSkeleton } from "../components/common/Skeletons";
 
 function Dashboard() {
   const { user } = useAuth();
@@ -20,6 +21,7 @@ function Dashboard() {
   const [monthly, setMonthly] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [income, setIncome] = useState(0);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -38,10 +40,14 @@ function Dashboard() {
         setIncome(incomeRes.data.monthlyIncome);
       } catch (err) {
         console.error(err);
+      } finally {
+        setReady(true);
       }
     };
     fetchData();
   }, [version]);
+
+  if (!ready) return <DashboardSkeleton />;
 
   const now = new Date();
   const thisMonth =

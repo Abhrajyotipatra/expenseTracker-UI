@@ -7,6 +7,7 @@ import { dateKey, formatCurrency, formatDate } from "../utils/format";
 import GlassCard from "../components/common/GlassCard";
 import SpendingChart from "../components/analytics/SpendingChart";
 import SpendingCalendar from "../components/analytics/SpendingCalendar";
+import { AnalyticsSkeleton } from "../components/common/Skeletons";
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const PAY_COLORS = { UPI: "#22D3EE", Card: "#A78BFA", Cash: "#FBBF24", Bank: "#34D399" };
@@ -66,12 +67,16 @@ function Analytics() {
   const { categories, getColor } = useCategories();
   const [all, setAll] = useState([]);
   const [period, setPeriod] = useState("this");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     getExpenses({ limit: 1000 })
       .then((res) => setAll(res.data.map((e) => ({ ...e, day: e.date.slice(0, 10) }))))
-      .catch((err) => console.error(err));
+      .catch((err) => console.error(err))
+      .finally(() => setReady(true));
   }, [version]);
+
+  if (!ready) return <AnalyticsSkeleton />;
 
   const today = dateKey(new Date());
   const earliest = all.reduce((a, e) => (e.day < a ? e.day : a), today);

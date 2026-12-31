@@ -7,6 +7,7 @@ import { formatCurrency, formatMonth, monthRange } from "../utils/format";
 import GlassCard from "../components/common/GlassCard";
 import BudgetCard from "../components/budget/BudgetCard";
 import SetBudgetModal from "../components/budget/SetBudgetModal";
+import { BudgetSkeleton } from "../components/common/Skeletons";
 
 function Budget() {
   const { categories } = useCategories();
@@ -14,6 +15,7 @@ function Budget() {
   const [budgets, setBudgets] = useState({}); // { Food: 5000 }
   const [monthExpenses, setMonthExpenses] = useState([]);
   const [showModal, setShowModal] = useState(false);
+  const [ready, setReady] = useState(false);
 
   const now = new Date();
 
@@ -26,10 +28,13 @@ function Budget() {
         setBudgets(map);
         setMonthExpenses(expenseRes.data);
       })
-      .catch((err) => console.error(err));
+      .catch((err) => console.error(err))
+      .finally(() => setReady(true));
   };
 
   useEffect(load, [version]);
+
+  if (!ready) return <BudgetSkeleton />;
 
   const rows = categories.map((c) => ({
     ...c,

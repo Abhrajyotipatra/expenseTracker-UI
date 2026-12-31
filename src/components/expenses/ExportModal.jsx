@@ -39,11 +39,11 @@ function ExportModal({ filters, onClose }) {
     return params;
   };
 
-  const rowsOf = (list) =>
-    list.map((e) => [formatDate(e.date), e.description || "", e.category, e.paymentMethod || "Cash", e.amount]);
+  // the date stays as it came from the server here, it is formatted once when the file or report is made
+  const rowsOf = (list) => list.map((e) => [e.date, e.description || "", e.category, e.paymentMethod || "Cash", e.amount]);
 
   const downloadCsv = (rows) => {
-    const lines = [["Date", "Item", "Category", "Payment", "Amount"]].concat(rows);
+    const lines = [["Date", "Item", "Category", "Payment", "Amount"]].concat(rows.map((r) => [formatDate(r[0]), ...r.slice(1)]));
     const text = lines.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
@@ -62,8 +62,8 @@ function ExportModal({ filters, onClose }) {
     return filters.startDate && filters.endDate ? `${formatDate(filters.startDate)} to ${formatDate(filters.endDate)}` : "Selected expenses";
   };
 
-  // opens the "Bold banner" report in a new tab and the browser's print dialog (choose "Save as PDF")
-  const printPdf = (rows) => {
+  // builds the "Bold banner" report page
+  const buildReport = (rows) => {
     const total = rows.reduce((sum, r) => sum + r[4], 0);
     const byCategory = {};
     rows.forEach((r) => (byCategory[r[2]] = (byCategory[r[2]] || 0) + r[4]));
@@ -95,9 +95,7 @@ function ExportModal({ filters, onClose }) {
       .mid{flex:1}.item{font-weight:700;font-size:14px}.meta{margin-top:2px;font-size:12px;color:#64748B}
       .amt{font-weight:700;font-size:14px}`;
     const logo = `<img class="logo" src="${logoInline}" alt="">`;
-    const win = window.open("", "_blank");
-    win.document.write(
-      `<html><head><title>Expense Report</title><style>${css}</style></head><body>
+    return `<html><head><title>Expense Report</title><style>${css}</style></head><body>
         <div class="banner"><div class="brand">${logo}ExpenseTracker</div>
         <h1>Expense Report</h1><div class="sub">${esc(periodLabel())} · ${esc(user?.userName || "")}</div></div>
         <div class="cards">
@@ -105,22 +103,53 @@ function ExportModal({ filters, onClose }) {
           <div class="card"><div class="lbl">Expenses</div><div class="val">${rows.length}</div></div>
           <div class="card"><div class="lbl">Top category</div><div class="val">${top ? esc(top[0]) : "-"}</div></div>
         </div>
-        <div class="list">${list}</div></body></html>`
-    );
-    win.document.close();
-    win.focus();
-    setTimeout(() => win.print(), 300);
+        <div class="list">${list}</div></body></html>`;
+  };
+
+  // The tab is opened at the click (before waiting for the server), otherwise the browser blocks it as a pop-up.
+  const openReportTab = () => {
+    const win = window.open("", "_blank");
+    if (win) win.document.write('<html><head><title>Expense Report</title></head><body style="margin:0;display:flex;height:100vh;align-items:center;justify-content:center;font-family:Arial,sans-serif;color:#475569">Preparing your report...</body></html>');
+    return win;
+  };
+
+  // shows the report in that tab and opens the print dialog (choose "Save as PDF").
+  // If the browser did not allow the tab, a hidden frame on this page is printed instead.
+  const printReport = (html, win) => {
+    if (win && !win.closed) {
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+      win.focus();
+      setTimeout(() => win.print(), 300);
+      return;
+    }
+    const frame = document.createElement("iframe");
+    frame.setAttribute("aria-hidden", "true");
+    frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+    document.body.appendChild(frame);
+    frame.contentDocument.open();
+    frame.contentDocument.write(html);
+    frame.contentDocument.close();
+    setTimeout(() => {
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+    }, 400);
+    setTimeout(() => frame.remove(), 120000);
   };
 
   const handleDownload = async () => {
+    setError("");
+    const win = type === "pdf" ? openReportTab() : null;
     try {
       const res = await getExpenses(buildParams());
       const rows = rowsOf(res.data);
       if (type === "csv") downloadCsv(rows);
-      else printPdf(rows);
+      else printReport(buildReport(rows), win);
       onClose();
     } catch (err) {
-      setError(err.response?.data?.message || "Could not export.");
+      if (win) win.close();
+      setError(err.response?.data?.message || (err.message ? `Could not export: ${err.message}` : "Could not export."));
     }
   };
 

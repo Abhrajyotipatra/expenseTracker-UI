@@ -10,6 +10,7 @@ import ExpenseRow from "../components/expenses/ExpenseRow";
 import Pagination from "../components/expenses/Pagination";
 import ExportModal from "../components/expenses/ExportModal";
 import NewCategoryModal from "../components/categories/NewCategoryModal";
+import { ExpensesSkeleton } from "../components/common/Skeletons";
 
 const LIMIT = 10;
 
@@ -23,6 +24,7 @@ function Expenses() {
   const [showNewCategory, setShowNewCategory] = useState(false);
   const [expenses, setExpenses] = useState([]); // current page
   const [allExpenses, setAllExpenses] = useState([]); // everything, for tab counts and totals
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const params = { page, limit: LIMIT, sortBy: filters.sortBy, order: filters.order };
@@ -34,7 +36,8 @@ function Expenses() {
     }
     getExpenses(params)
       .then((res) => setExpenses(res.data))
-      .catch((err) => console.error(err));
+      .catch((err) => console.error(err))
+      .finally(() => setReady(true));
   }, [category, filters, page, version]);
 
   useEffect(() => {
@@ -52,6 +55,8 @@ function Expenses() {
     setFilters({ ...filters, [name]: value });
     setPage(1);
   };
+
+  if (!ready) return <ExpensesSkeleton />;
 
   const inCategory = category ? allExpenses.filter((e) => e.category === category) : allExpenses;
   const categoryTotal = inCategory.reduce((sum, e) => sum + e.amount, 0);

@@ -1,3 +1,4 @@
+import DatePicker from "../common/DatePicker";
 import GlassCard from "../common/GlassCard";
 
 function ExpenseFilters({ filters, onChange }) {
@@ -14,24 +15,14 @@ function ExpenseFilters({ filters, onChange }) {
             className="field"
           />
         </label>
-        <label className="w-[150px]">
+        <div className="w-[150px]">
           <span className="mb-1 block text-xs text-sub">From</span>
-          <input
-            type="date"
-            value={filters.startDate}
-            onChange={(e) => onChange("startDate", e.target.value)}
-            className="field"
-          />
-        </label>
-        <label className="w-[150px]">
+          <DatePicker title="From date" value={filters.startDate} onChange={(v) => onChange("startDate", v)} />
+        </div>
+        <div className="w-[150px]">
           <span className="mb-1 block text-xs text-sub">To</span>
-          <input
-            type="date"
-            value={filters.endDate}
-            onChange={(e) => onChange("endDate", e.target.value)}
-            className="field"
-          />
-        </label>
+          <DatePicker title="To date" value={filters.endDate} onChange={(v) => onChange("endDate", v)} />
+        </div>
         <label className="w-[130px]">
           <span className="mb-1 block text-xs text-sub">Sort by</span>
           <select value={filters.sortBy} onChange={(e) => onChange("sortBy", e.target.value)} className="field">

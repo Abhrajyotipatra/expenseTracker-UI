@@ -60,7 +60,7 @@ function Sidebar() {
   return (
     <nav
       aria-label="Main"
-      className={`hidden h-full shrink-0 flex-col md:flex overflow-y-auto overflow-x-hidden border-r border-white/10 bg-[#0f1530]/55 p-3 pt-4 backdrop-blur-xl ${
+      className={`hidden h-full shrink-0 flex-col md:flex overflow-y-auto overflow-x-hidden border-r border-white/10 bg-[rgba(var(--t-panel-rgb),0.62)] p-3 pt-4 backdrop-blur-xl ${
         collapsed ? "w-[76px]" : "w-[244px]"
       }`}
     >

@@ -5,6 +5,7 @@ import { useExpenseModal } from "../context/ExpenseModalContext";
 import { formatCurrency, formatDate } from "../utils/format";
 import GlassCard from "../components/common/GlassCard";
 import NewRecurringModal from "../components/recurring/NewRecurringModal";
+import { RecurringSkeleton } from "../components/common/Skeletons";
 
 // date of the next time this item will be added
 const nextDate = (day) => {
@@ -18,11 +19,13 @@ function Recurring() {
   const { refresh } = useExpenseModal();
   const [items, setItems] = useState([]);
   const [showModal, setShowModal] = useState(false);
+  const [ready, setReady] = useState(false);
 
   const load = () =>
     getRecurring()
       .then((res) => setItems(res.data))
-      .catch((err) => console.error(err));
+      .catch((err) => console.error(err))
+      .finally(() => setReady(true));
 
   useEffect(() => {
     load();
@@ -37,6 +40,8 @@ function Recurring() {
     await deleteRecurring(id);
     load();
   };
+
+  if (!ready) return <RecurringSkeleton />;
 
   const active = items.filter((r) => r.active);
   const total = active.reduce((sum, r) => sum + r.amount, 0);

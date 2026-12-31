@@ -1,5 +1,7 @@
 import { useState } from "react";
 import GlassCard from "../common/GlassCard";
+import Tip from "../common/Tip";
+import { useTip } from "../../utils/useTip";
 import { useCategories } from "../../context/CategoryContext";
 import { dateKey, formatCurrency, formatDate } from "../../utils/format";
 
@@ -19,6 +21,7 @@ function SpendingCalendar({ expenses }) {
   const today = dateKey(new Date());
   const [cursor, setCursor] = useState({ y: new Date().getFullYear(), m: new Date().getMonth() });
   const [selected, setSelected] = useState(today);
+  const { hot, bind } = useTip();
 
   const pad = (n) => String(n).padStart(2, "0");
   const prefix = `${cursor.y}-${pad(cursor.m + 1)}`;
@@ -47,14 +50,20 @@ function SpendingCalendar({ expenses }) {
     const key = `${prefix}-${pad(d)}`;
     const v = dayTotals[key] || 0;
     const isSelected = selected === key;
+    const col = (lead + d - 1) % 7;
+    const on = hot === key;
     cells.push(
       <button
         key={key}
         type="button"
+        {...bind(key)}
         aria-pressed={isSelected}
-        title={`${formatDate(key)} · ${v ? formatCurrency(v) : "no expenses"}`}
-        onClick={() => setSelected(key)}
-        className="flex min-h-[54px] cursor-pointer flex-col items-center justify-center rounded-lg border p-1"
+        aria-label={`${formatDate(key)} · ${v ? formatCurrency(v) : "no expenses"}`}
+        onClick={() => {
+          setSelected(key);
+          bind(key).onClick();
+        }}
+        className={`relative flex min-h-[54px] cursor-pointer flex-col items-center justify-center rounded-lg border p-1 ${on ? "z-[6]" : ""}`}
         style={{
           background: v ? heat(v, max) : "rgba(255,255,255,0.03)",
           borderColor: isSelected ? "var(--t-nf)" : key === today ? "rgba(147,197,253,0.55)" : "rgba(255,255,255,0.06)",
@@ -64,6 +73,7 @@ function SpendingCalendar({ expenses }) {
           {d}
         </span>
         <span className="text-[11px] text-slate-100">{v ? (v >= 1000 ? Math.round(v / 100) / 10 + "k" : v) : ""}</span>
+        <Tip show={on} label={formatDate(key)} value={v ? formatCurrency(v) : "No expenses"} edge={col === 0 ? "left" : col === 6 ? "right" : "center"} style={{ left: "50%", bottom: "calc(100% + 8px)" }} />
       </button>
     );
   }

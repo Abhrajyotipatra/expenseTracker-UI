@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useAuth } from "./AuthContext";
 import { useSettings } from "./SettingsContext";
 import LockScreen from "../components/lock/LockScreen";
+import { biometricEnabled } from "../utils/biometric";
 
 const LockContext = createContext();
 
@@ -17,16 +18,19 @@ export function LockProvider({ children }) {
   const id = user?._id;
   const [after, setAfterState] = useState(readAfter);
   const [hasPin, setHasPin] = useState(() => localStorage.getItem(`pinOn:${id}`) === "1");
+  // fingerprint / face is switched on per device, the PIN per account. Either one (or both) locks the app.
+  const [hasBio, setHasBio] = useState(() => biometricEnabled(id));
+  const lockActive = hasPin || hasBio;
   const afterRef = useRef(after);
-  const hasPinRef = useRef(hasPin);
+  const activeRef = useRef(lockActive);
   afterRef.current = after;
-  hasPinRef.current = hasPin;
+  activeRef.current = lockActive;
 
   // when the app opens: locked if there is a PIN and (it is "every open", or it was away too long, or the account was just switched to)
   const [locked, setLocked] = useState(() => {
     const forced = localStorage.getItem(`forceLock:${id}`);
     localStorage.removeItem(`forceLock:${id}`);
-    if (localStorage.getItem(`pinOn:${id}`) !== "1") return false;
+    if (localStorage.getItem(`pinOn:${id}`) !== "1" && !biometricEnabled(id)) return false;
     if (forced) return true;
     const away = Date.now() - (Number(localStorage.getItem(`lastSeen:${id}`)) || 0);
     return away > awayLimit(readAfter()) || readAfter() === "open";
@@ -37,7 +41,7 @@ export function LockProvider({ children }) {
     if (!loaded) return;
     setHasPin(settings.hasPin);
     localStorage.setItem(`pinOn:${id}`, settings.hasPin ? "1" : "0");
-    if (!settings.hasPin) setLocked(false);
+    if (!settings.hasPin && !biometricEnabled(id)) setLocked(false);
   }, [loaded, settings.hasPin, id]);
 
   // remember when the app was last used, and lock again after being away
@@ -48,7 +52,7 @@ export function LockProvider({ children }) {
       if (document.visibilityState === "hidden") {
         hiddenAt = Date.now();
         stamp();
-      } else if (hiddenAt && hasPinRef.current && Date.now() - hiddenAt > awayLimit(afterRef.current)) {
+      } else if (hiddenAt && activeRef.current && Date.now() - hiddenAt > awayLimit(afterRef.current)) {
         setLocked(true);
       }
     };
@@ -69,12 +73,18 @@ export function LockProvider({ children }) {
   };
 
   const lockNow = useCallback(() => setLocked(true), []);
+
+  // called after the fingerprint switch is turned on or off on this device
+  const changeBio = useCallback((on) => {
+    setHasBio(on);
+    if (!on && !settings.hasPin) setLocked(false);
+  }, [settings.hasPin]);
   const unlock = useCallback(() => setLocked(false), []);
 
   return (
-    <LockContext.Provider value={{ locked, hasPin, after, setAfter, lockNow, unlock }}>
+    <LockContext.Provider value={{ locked, hasPin, hasBio, lockActive, changeBio, after, setAfter, lockNow, unlock }}>
       {children}
-      {locked && hasPin && <LockScreen />}
+      {locked && lockActive && <LockScreen />}
     </LockContext.Provider>
   );
 }

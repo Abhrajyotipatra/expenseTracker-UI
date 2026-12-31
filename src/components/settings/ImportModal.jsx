@@ -10,6 +10,8 @@ const ROWS = [
   ["budgets", "Budgets"],
   ["recurring", "Recurring expenses"],
   ["goals", "Savings goals"],
+  ["incomes", "Monthly incomes"],
+  ["accounts", "Savings accounts"],
 ];
 
 const rowNote = (c) => {
@@ -75,7 +77,7 @@ function ImportModal({ onClose }) {
 
   const summary = () => {
     const a = result.added;
-    const text = `${a.expenses} expenses, ${a.categories} categories, ${a.budgets} budgets, ${a.recurring} recurring items, ${a.goals} goals`;
+    const text = `${a.expenses} expenses, ${a.categories} categories, ${a.budgets} budgets, ${a.recurring} recurring items, ${a.goals} goals, ${a.incomes || 0} monthly incomes, ${a.accounts || 0} savings accounts`;
     return result.mode === "replace" ? `All data replaced with the file: ${text}. Your old data was saved as a backup download.` : `Added ${text}. Items that were already here were skipped.`;
   };
 
@@ -149,7 +151,7 @@ function ImportModal({ onClose }) {
               {replace && (
                 <>
                   <div className="mt-3.5 rounded-[10px] border border-amber-500/40 bg-amber-500/10 px-3.5 py-3 text-[13px] text-amber-300">
-                    Warning: this deletes all your current expenses, budgets, goals and recurring items, and puts the file's data in their place. A safety backup of your current data downloads first.
+                    Warning: this deletes all your current expenses, budgets, goals, incomes, savings accounts and recurring items, and puts the file's data in their place. A safety backup of your current data downloads first.
                   </div>
                   <label className="mt-3 block">
                     <span className="text-sm font-medium text-soft">Type REPLACE to confirm</span>
